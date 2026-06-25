@@ -1,0 +1,26 @@
+body {
+    background-color: #f8f9fa;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.card-stat {
+    border-left: 4px solid #0d6efd;
+}
+
+.badge-due {
+    background-color: #dc3545;
+}
+
+.topic-row:hover {
+    background-color: #f1f3f5;
+}
+
+.empty-state {
+    color: #6c757d;
+    text-align: center;
+    padding: 2rem 1rem;
+}

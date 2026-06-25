@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard — StudyFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2 mb-0">Dashboard</h1>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card card-stat h-100">
+            <div class="card-body">
+                <div class="text-muted small">Study streak</div>
+                <div class="display-6">{{ streak }} days</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat h-100">
+            <div class="card-body">
+                <div class="text-muted small">Last 7 days</div>
+                <div class="display-6">{{ minutes_last_7_days|floatformat:0 }} min</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat h-100">
+            <div class="card-body">
+                <div class="text-muted small">Last 30 days</div>
+                <div class="display-6">{{ minutes_last_30_days|floatformat:0 }} min</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat h-100">
+            <div class="card-body">
+                <div class="text-muted small">Due for review</div>
+                <div class="display-6">{{ due_topics|length }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0">Today's Study Plan</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" class="row g-2 align-items-end mb-3">
+                    {% csrf_token %}
+                    <div class="col-auto">
+                        <label class="form-label" for="available_minutes">Minutes available</label>
+                        <input type="number" name="available_minutes" id="available_minutes"
+                               class="form-control" value="{{ available_minutes }}" min="15" step="15">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary">Generate plan</button>
+                    </div>
+                </form>
+
+                {% if todays_plan %}
+                    <div class="list-group">
+                        {% for item in todays_plan %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ item.topic.title }}</strong>
+                                    <span class="text-muted">— {{ item.topic.subject.name }}</span>
+                                    <div class="small text-muted">{{ item.topic.estimated_minutes }} min estimated</div>
+                                </div>
+                                <span class="badge bg-secondary">{{ item.reason_label }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <p>No topics to recommend yet. Add subjects and topics to get started.</p>
+                        <a href="{% url 'planner:subject_create' %}" class="btn btn-outline-primary btn-sm">Add subject</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0">Weak Topics</h2>
+            </div>
+            <div class="card-body">
+                {% if weak_topics %}
+                    <ul class="list-group list-group-flush">
+                        {% for topic in weak_topics %}
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>{{ topic.title }} <small class="text-muted">({{ topic.subject.name }})</small></span>
+                                <a href="{% url 'planner:session_create' %}" class="btn btn-sm btn-outline-primary">Study</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">No weak topics detected. Keep up the good work!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0">Hours per Subject (30 days)</h2>
+            </div>
+            <div class="card-body">
+                <canvas id="subjectChart" height="260"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    const ctx = document.getElementById('subjectChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: {{ chart_labels|safe }},
+                datasets: [{
+                    label: 'Hours studied',
+                    data: {{ chart_data|safe }},
+                    backgroundColor: {{ chart_colors|safe }},
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: 'Hours' } }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

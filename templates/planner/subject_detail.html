@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ subject.name }} — StudyFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 mb-1">
+            <span class="rounded-circle d-inline-block me-2" style="width:16px;height:16px;background:{{ subject.color }};"></span>
+            {{ subject.name }}
+        </h1>
+        <p class="text-muted mb-0">{{ topics|length }} topic{{ topics|length|pluralize }}</p>
+    </div>
+    <div>
+        <a href="{% url 'planner:topic_create' subject.pk %}" class="btn btn-primary">Add Topic</a>
+        <a href="{% url 'planner:subject_update' subject.pk %}" class="btn btn-outline-secondary">Edit</a>
+        <a href="{% url 'planner:subject_delete' subject.pk %}" class="btn btn-outline-danger">Delete</a>
+    </div>
+</div>
+
+{% if topics %}
+    <div class="table-responsive card shadow-sm">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Topic</th>
+                    <th>Est. minutes</th>
+                    <th>Difficulty</th>
+                    <th>Next review</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for topic in topics %}
+                    <tr class="topic-row">
+                        <td>
+                            {{ topic.title }}
+                            {% if topic.is_due_for_review %}
+                                <span class="badge badge-due">Due</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ topic.estimated_minutes }}</td>
+                        <td>{{ topic.difficulty }}/5</td>
+                        <td>{{ topic.next_review_date|default:"Not scheduled" }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'planner:topic_update' topic.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <a href="{% url 'planner:topic_delete' topic.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state card shadow-sm">
+        <p class="mb-3">No topics in this subject yet.</p>
+        <a href="{% url 'planner:topic_create' subject.pk %}" class="btn btn-primary">Add first topic</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Subject — StudyFlow{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body p-4">
+                <h1 class="h4 text-danger">Delete subject?</h1>
+                <p>Are you sure you want to delete <strong>{{ object.name }}</strong>? All topics and sessions will be removed.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                    <a href="{% url 'planner:subject_detail' object.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
